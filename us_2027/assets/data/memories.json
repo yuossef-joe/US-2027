@@ -1,0 +1,308 @@
+{
+  "_readme": "Edit everything in this file. Dates are YYYY-MM-DD. Run tools/prepare_photos.py to import your real photos.",
+  "midnight": "afterChapters",
+  "_midnight_help": "\"afterChapters\" = countdown + fireworks right after the wish jar, any day. \"realTime\" = only on the real New Year's Eve.",
+  "countdownSeconds": 20,
+  "herName": "My Love",
+  "hisName": "Me",
+  "unlockDate": "2024-06-21",
+  "unlockHint": "When did everything begin?",
+  "song": null,
+  "monthHeadlines": {
+    "1": "January — the month you learned my coffee order",
+    "2": "February — where we pretended not to care about Valentine's",
+    "3": "March — long walks and missed buses",
+    "4": "April — the month of terrible movies",
+    "5": "May — when your laugh became my favourite sound",
+    "6": "June — rain outside, us inside",
+    "7": "July — road trips and stolen chips",
+    "8": "August — golden hours and fifty photos",
+    "9": "September — ferris wheels and held hands",
+    "10": "October — pasta, candles and your singing",
+    "11": "November — hot chocolate and borrowed jackets",
+    "12": "December — the city lit up just for us"
+  },
+  "memories": [
+    {
+      "file": "2026-01-07_placeholder.webp",
+      "date": "2026-01-07",
+      "title": "The first coffee of the year",
+      "caption": "You ordered for me. You were right, again.",
+      "place": "",
+      "hero": true,
+      "scratch": false
+    },
+    {
+      "file": "2026-01-21_placeholder.webp",
+      "date": "2026-01-21",
+      "title": "Snow that never came",
+      "caption": "We waited at the window anyway.",
+      "place": "",
+      "hero": false,
+      "scratch": false
+    },
+    {
+      "file": "2026-02-07_placeholder.webp",
+      "date": "2026-02-07",
+      "title": "Rose-coloured everything",
+      "caption": "You said Valentine's is overrated, then cried at the card.",
+      "place": "",
+      "hero": true,
+      "scratch": false
+    },
+    {
+      "file": "2026-02-21_placeholder.webp",
+      "date": "2026-02-21",
+      "title": "The long walk home",
+      "caption": "We missed the bus on purpose. Don't tell anyone.",
+      "place": "",
+      "hero": false,
+      "scratch": false
+    },
+    {
+      "file": "2026-03-07_placeholder.webp",
+      "date": "2026-03-07",
+      "title": "Spring, finally",
+      "caption": "You picked a flower and pretended you didn't.",
+      "place": "",
+      "hero": true,
+      "scratch": false
+    },
+    {
+      "file": "2026-03-21_placeholder.webp",
+      "date": "2026-03-21",
+      "title": "That terrible movie",
+      "caption": "Worst film ever made. Best night of the month.",
+      "place": "",
+      "hero": false,
+      "scratch": true
+    },
+    {
+      "file": "2026-04-07_placeholder.webp",
+      "date": "2026-04-07",
+      "title": "Your laugh, mid-sentence",
+      "caption": "I forgot what I was saying. Worth it.",
+      "place": "",
+      "hero": true,
+      "scratch": false
+    },
+    {
+      "file": "2026-04-21_placeholder.webp",
+      "date": "2026-04-21",
+      "title": "The rainy café",
+      "caption": "We stayed until they started stacking chairs.",
+      "place": "",
+      "hero": false,
+      "scratch": false
+    },
+    {
+      "file": "2026-05-07_placeholder.webp",
+      "date": "2026-05-07",
+      "title": "Road-trip snacks",
+      "caption": "You ate all the chips and blamed the GPS.",
+      "place": "",
+      "hero": true,
+      "scratch": false
+    },
+    {
+      "file": "2026-05-21_placeholder.webp",
+      "date": "2026-05-21",
+      "title": "Sunburn souvenirs",
+      "caption": "Matching red noses, zero regrets.",
+      "place": "",
+      "hero": false,
+      "scratch": false
+    },
+    {
+      "file": "2026-06-07_placeholder.webp",
+      "date": "2026-06-07",
+      "title": "The beach at golden hour",
+      "caption": "You said 'take a photo' and I took fifty.",
+      "place": "",
+      "hero": true,
+      "scratch": false
+    },
+    {
+      "file": "2026-06-21_placeholder.webp",
+      "date": "2026-06-21",
+      "title": "Midnight ice cream",
+      "caption": "Two spoons, one cup, no shame.",
+      "place": "",
+      "hero": false,
+      "scratch": false
+    },
+    {
+      "file": "2026-07-07_placeholder.webp",
+      "date": "2026-07-07",
+      "title": "Ferris wheel view",
+      "caption": "You held my hand at the top. Coincidence?",
+      "place": "",
+      "hero": true,
+      "scratch": false
+    },
+    {
+      "file": "2026-07-21_placeholder.webp",
+      "date": "2026-07-21",
+      "title": "The summer that wouldn't end",
+      "caption": "I hope it never does, honestly.",
+      "place": "",
+      "hero": false,
+      "scratch": true
+    },
+    {
+      "file": "2026-08-07_placeholder.webp",
+      "date": "2026-08-07",
+      "title": "Back-to-routine dinner",
+      "caption": "Pasta, candles, and your terrible singing.",
+      "place": "",
+      "hero": true,
+      "scratch": false
+    },
+    {
+      "file": "2026-08-21_placeholder.webp",
+      "date": "2026-08-21",
+      "title": "Lost in the market",
+      "caption": "We came back with everything except what we needed.",
+      "place": "",
+      "hero": false,
+      "scratch": false
+    },
+    {
+      "file": "2026-09-07_placeholder.webp",
+      "date": "2026-09-07",
+      "title": "Autumn colours",
+      "caption": "You look good in orange. Everyone agrees.",
+      "place": "",
+      "hero": true,
+      "scratch": false
+    },
+    {
+      "file": "2026-09-21_placeholder.webp",
+      "date": "2026-09-21",
+      "title": "Hot chocolate season",
+      "caption": "Extra marshmallows, as negotiated.",
+      "place": "",
+      "hero": false,
+      "scratch": false
+    },
+    {
+      "file": "2026-10-07_placeholder.webp",
+      "date": "2026-10-07",
+      "title": "The cosy movie marathon",
+      "caption": "You fell asleep in the first ten minutes. Classic.",
+      "place": "",
+      "hero": true,
+      "scratch": false
+    },
+    {
+      "file": "2026-10-21_placeholder.webp",
+      "date": "2026-10-21",
+      "title": "Your birthday surprise",
+      "caption": "Your face when you walked in. I'll never forget it.",
+      "place": "",
+      "hero": false,
+      "scratch": true
+    },
+    {
+      "file": "2026-11-07_placeholder.webp",
+      "date": "2026-11-07",
+      "title": "First cold night",
+      "caption": "You stole my jacket. Keep it.",
+      "place": "",
+      "hero": true,
+      "scratch": false
+    },
+    {
+      "file": "2026-11-21_placeholder.webp",
+      "date": "2026-11-21",
+      "title": "Lights all over the city",
+      "caption": "Every street looked like it was celebrating us.",
+      "place": "",
+      "hero": false,
+      "scratch": false
+    },
+    {
+      "file": "2026-12-07_placeholder.webp",
+      "date": "2026-12-07",
+      "title": "Planning this gift",
+      "caption": "You had no idea. (You still don't, as you read this.)",
+      "place": "",
+      "hero": true,
+      "scratch": false
+    },
+    {
+      "file": "2026-12-21_placeholder.webp",
+      "date": "2026-12-21",
+      "title": "Almost 2027",
+      "caption": "One more year of us. Then another. Then all of them.",
+      "place": "",
+      "hero": false,
+      "scratch": false
+    }
+  ],
+  "quiz": [
+    {
+      "q": "Where was our very first date?",
+      "options": [
+        "A café",
+        "The cinema",
+        "A park",
+        "Your place"
+      ],
+      "answer": 0,
+      "rewardPhoto": "2026-01-07_placeholder.webp",
+      "note": "Edit me: write your own questions!"
+    },
+    {
+      "q": "What do I always order?",
+      "options": [
+        "Pizza",
+        "Burger",
+        "Sushi",
+        "Whatever you're having"
+      ],
+      "answer": 3,
+      "rewardPhoto": "2026-03-21_placeholder.webp"
+    },
+    {
+      "q": "What's the movie we can't stop quoting?",
+      "options": [
+        "That terrible one",
+        "The sad one",
+        "The cartoon",
+        "All of them"
+      ],
+      "answer": 0,
+      "rewardPhoto": "2026-04-07_placeholder.webp"
+    },
+    {
+      "q": "Who said 'I love you' first?",
+      "options": [
+        "Me",
+        "You",
+        "We both did",
+        "Still arguing about it"
+      ],
+      "answer": 3,
+      "rewardPhoto": "2026-09-07_placeholder.webp"
+    },
+    {
+      "q": "What's my favourite thing about you?",
+      "options": [
+        "Your laugh",
+        "Your eyes",
+        "Your heart",
+        "Trick question — all of you"
+      ],
+      "answer": 3,
+      "rewardPhoto": "2026-12-21_placeholder.webp"
+    }
+  ],
+  "hisWishes": [
+    "That we travel somewhere neither of us has ever been.",
+    "That you laugh at my jokes at least twice a day (even the bad ones).",
+    "That next New Year's Eve looks exactly like this one."
+  ],
+  "letter": "My love,\n\nThere's a moment from this year I keep replaying: you, laughing so hard you couldn't finish your sentence, and me realising I'd happily never hear the end of it.\n\nThis year you taught me that home isn't a place. It's the person who saves you the last bite and pretends they weren't hungry.\n\nI'm proud of us. For the hard days we turned into good ones, for the silly days we made unforgettable, and for choosing each other, every single day.\n\nFor 2027 I want more of everything: more trips, more terrible movies, more midnight ice cream, more of you.\n\nAnd one promise: whatever this new year brings, you'll never face any of it alone.\n\nHappy New Year.",
+  "signature": "Forever yours"
+}
