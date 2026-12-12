@@ -5,6 +5,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:just_audio/just_audio.dart';
 
 import '../data/content.dart';
+import '../shared/media.dart';
 
 @immutable
 class MusicState {
@@ -46,7 +47,11 @@ class MusicController extends Notifier<MusicState> {
     _starting = true;
     try {
       final player = AudioPlayer();
-      await player.setAsset(song);
+      if (isAssetPath(song)) {
+        await player.setAsset(song);
+      } else {
+        await player.setFilePath(song);
+      }
       await player.setLoopMode(LoopMode.one);
       await player.setVolume(0);
       _player = player;

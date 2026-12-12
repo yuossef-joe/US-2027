@@ -1,8 +1,9 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../../app/theme/celebration_colors.dart';
+import '../media.dart';
 
-/// An asset photo, decoded at a sensible size, with a soft fallback.
+/// A photo (bundled or downloaded), decoded at a sensible size, with a soft fallback.
 class Photo extends StatelessWidget {
   const Photo(this.asset, {super.key, this.decodeWidth = 900, this.fit = BoxFit.cover});
 
@@ -13,10 +14,9 @@ class Photo extends StatelessWidget {
   final BoxFit fit;
 
   @override
-  Widget build(BuildContext context) => Image.asset(
-        asset,
+  Widget build(BuildContext context) => Image(
+        image: ResizeImage.resizeIfNeeded(decodeWidth, null, mediaImage(asset)),
         fit: fit,
-        cacheWidth: decodeWidth,
         gaplessPlayback: true,
         frameBuilder: (context, child, frame, sync) => sync
             ? child

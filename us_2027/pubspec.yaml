@@ -41,6 +41,8 @@ dependencies:
   flutter_animate: ^4.5.2
   gal: ^3.0.1
   material_ui: ^1.13.0
+  http: ^1.7.0
+  path_provider: ^2.1.6
 
 dev_dependencies:
   flutter_test:

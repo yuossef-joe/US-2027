@@ -2,7 +2,17 @@
 
 A private New Year's app for two. It has six chapters, uses your photos, counts down to midnight, and at 00:00 sets off fireworks made of your pictures that come together into a heart.
 
-## 1. Make it yours (do this first)
+## 0. Content now comes from Supabase
+
+Photos, quiz, letter, wishes, headlines, names, the secret date and the song are edited in the **Studio** website (`../us_2027_admin`, run `npm run dev`). The app:
+
+- on first opening sends the typed date to the `gift` edge function; if it's right, downloads everything (progress shown on the lock screen) and keeps it in app storage, so midnight works offline;
+- on every later launch quietly checks for a newer version and downloads only what changed;
+- needs internet only for that very first opening.
+
+`assets/data/memories.json` is now just a stand-in (and what the tests use). Build with `--dart-define=GIFT_REMOTE=false` to use only the bundled content, as before.
+
+## 1. Make it yours (bundled-only builds)
 
 ### Photos
 ```bash

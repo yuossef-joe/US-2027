@@ -1,0 +1,251 @@
+// Studio theme: the phone app's palette (midnight, champagne, rose) on Bootstrap 5.3.
+
+$midnight: #0b0e1a;
+$ink: #151a2e;
+$ink-2: #1d2340;
+$champagne: #e8c987;
+$rose: #f2a7b5;
+$pearl: #f5f1ea;
+$mist: #8a90a8;
+
+$primary: $champagne;
+$secondary: $mist;
+$danger: #ef7a85;
+$success: #7fd1ae;
+$info: $rose;
+
+$font-family-sans-serif: 'Manrope', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+$headings-font-family: 'Fraunces', Georgia, serif;
+$headings-font-weight: 600;
+$border-radius: .75rem;
+$border-radius-sm: .5rem;
+$border-radius-lg: 1.25rem;
+$btn-font-weight: 600;
+$enable-shadows: false;
+$min-contrast-ratio: 3;
+
+// Dark mode values
+$body-bg-dark: $midnight;
+$body-color-dark: $pearl;
+$body-secondary-color-dark: rgba($pearl, .66);
+$body-tertiary-bg-dark: $ink;
+$body-secondary-bg-dark: $ink-2;
+$border-color-dark: rgba($pearl, .1);
+$headings-color-dark: $pearl;
+$link-color-dark: $champagne;
+$link-hover-color-dark: lighten($champagne, 8%);
+$primary-text-emphasis-dark: $champagne;
+$primary-bg-subtle-dark: rgba($champagne, .12);
+$primary-border-subtle-dark: rgba($champagne, .35);
+
+@import 'bootstrap/scss/bootstrap';
+@import 'bootstrap-icons/font/bootstrap-icons.css';
+
+:root {
+  --gift-sidebar-w: 248px;
+  --gift-bottom-h: 64px;
+  color-scheme: dark;
+}
+
+body {
+  min-height: 100dvh;
+  background:
+    radial-gradient(60rem 40rem at 110% -10%, rgba($rose, .09), transparent 60%),
+    radial-gradient(50rem 30rem at -10% 110%, rgba($champagne, .07), transparent 60%),
+    $midnight fixed;
+}
+
+.font-serif { font-family: $headings-font-family; }
+.text-champagne { color: $champagne !important; }
+.text-rose { color: $rose !important; }
+
+.btn-primary { --bs-btn-color: #{$midnight}; --bs-btn-hover-color: #{$midnight}; --bs-btn-active-color: #{$midnight}; --bs-btn-disabled-color: #{$midnight}; }
+
+.form-control, .form-select {
+  background-color: rgba($pearl, .04);
+  &:focus { background-color: rgba($pearl, .06); }
+}
+
+.card {
+  --bs-card-bg: #{rgba($ink, .78)};
+  --bs-card-border-color: #{rgba($pearl, .08)};
+  backdrop-filter: blur(8px);
+}
+
+// ── Shell ─────────────────────────────────────────────
+.gift-sidebar {
+  position: fixed;
+  inset: 0 auto 0 0;
+  width: var(--gift-sidebar-w);
+  padding: 1.5rem 1rem;
+  border-right: 1px solid var(--bs-border-color);
+  background: rgba($ink, .6);
+  backdrop-filter: blur(12px);
+  display: flex;
+  flex-direction: column;
+  z-index: 1020;
+
+  .nav-link {
+    color: var(--bs-secondary-color);
+    border-radius: $border-radius;
+    padding: .65rem .9rem;
+    display: flex; align-items: center; gap: .75rem;
+    font-weight: 600;
+    &:hover { color: $pearl; background: rgba($pearl, .04); }
+    &.active { color: $midnight; background: $champagne; }
+  }
+}
+
+.gift-main {
+  padding: 1.25rem 1rem calc(var(--gift-bottom-h) + 1.5rem + env(safe-area-inset-bottom));
+  @include media-breakpoint-up(lg) {
+    margin-left: var(--gift-sidebar-w);
+    padding: 2rem 2.5rem 3rem;
+  }
+}
+
+.gift-topbar {
+  position: sticky; top: 0; z-index: 1010;
+  background: rgba($midnight, .85);
+  backdrop-filter: blur(12px);
+  border-bottom: 1px solid var(--bs-border-color);
+}
+
+.gift-bottomnav {
+  position: fixed; inset: auto 0 0 0; z-index: 1030;
+  height: calc(var(--gift-bottom-h) + env(safe-area-inset-bottom));
+  padding-bottom: env(safe-area-inset-bottom);
+  background: rgba($ink, .92);
+  backdrop-filter: blur(14px);
+  border-top: 1px solid var(--bs-border-color);
+  display: grid; grid-template-columns: repeat(5, 1fr);
+
+  a {
+    display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px;
+    color: var(--bs-secondary-color); text-decoration: none;
+    font-size: .7rem; font-weight: 600;
+    i { font-size: 1.25rem; }
+    &.active { color: $champagne; }
+  }
+}
+
+.brand-mark {
+  width: 2.25rem; height: 2.25rem; border-radius: .7rem;
+  display: inline-grid; place-items: center;
+  background: rgba($champagne, .14); color: $champagne;
+}
+
+.page-head {
+  margin-bottom: 1.5rem;
+  h1 { font-size: clamp(1.6rem, 4vw, 2.2rem); margin: 0; }
+  p { color: var(--bs-secondary-color); margin: .25rem 0 0; }
+}
+
+// ── Photos ────────────────────────────────────────────
+.photo-tile {
+  position: relative; overflow: hidden;
+  border-radius: $border-radius-lg;
+  background: $ink-2;
+  aspect-ratio: 4 / 5;
+  border: 1px solid rgba($pearl, .06);
+  cursor: pointer;
+  transition: transform .2s ease, border-color .2s ease;
+  &:hover, &:focus-visible { transform: translateY(-2px); border-color: rgba($champagne, .5); outline: none; }
+  img { width: 100%; height: 100%; object-fit: cover; display: block; }
+  .tile-meta {
+    position: absolute; inset: auto 0 0 0;
+    padding: 1.75rem .75rem .65rem;
+    background: linear-gradient(transparent, rgba($midnight, .92));
+    font-size: .8rem;
+  }
+  .tile-badges { position: absolute; top: .5rem; left: .5rem; display: flex; gap: .25rem; }
+}
+
+.dropzone {
+  border: 1.5px dashed rgba($champagne, .4);
+  border-radius: $border-radius-lg;
+  padding: 1.75rem 1rem;
+  text-align: center;
+  background: rgba($champagne, .03);
+  transition: background .2s ease, border-color .2s ease;
+  cursor: pointer;
+  &.over { background: rgba($champagne, .1); border-color: $champagne; }
+}
+
+.month-head {
+  font-family: $headings-font-family;
+  font-style: italic;
+  color: $champagne;
+}
+
+// ── Modal (React controlled, no Bootstrap JS needed) ──
+.gift-modal-backdrop {
+  position: fixed; inset: 0; z-index: 1050;
+  background: rgba($midnight, .75);
+  backdrop-filter: blur(4px);
+  display: flex; align-items: flex-end; justify-content: center;
+  @include media-breakpoint-up(md) { align-items: center; padding: 1.5rem; }
+}
+.gift-modal {
+  width: 100%; max-width: 640px; max-height: 92dvh;
+  display: flex; flex-direction: column;
+  background: $ink;
+  border: 1px solid rgba($pearl, .1);
+  border-radius: $border-radius-lg $border-radius-lg 0 0;
+  animation: sheet-in .22s ease-out;
+  @include media-breakpoint-up(md) { border-radius: $border-radius-lg; }
+  .gift-modal-body { overflow-y: auto; padding: 1.25rem; }
+  .gift-modal-head, .gift-modal-foot { padding: 1rem 1.25rem; }
+  .gift-modal-head { border-bottom: 1px solid var(--bs-border-color); }
+  .gift-modal-foot { border-top: 1px solid var(--bs-border-color); padding-bottom: calc(1rem + env(safe-area-inset-bottom)); }
+}
+@keyframes sheet-in { from { transform: translateY(24px); opacity: 0; } to { transform: none; opacity: 1; } }
+
+// ── Misc ──────────────────────────────────────────────
+.letter-preview {
+  background: #fbf7ef; color: #2a2418;
+  border-radius: $border-radius-lg;
+  padding: 1.75rem 1.5rem;
+  font-family: $headings-font-family;
+  font-size: 1.05rem; line-height: 1.7;
+  white-space: pre-wrap;
+  .sig { font-style: italic; text-align: right; margin-top: 1.25rem; }
+}
+
+.check-row {
+  display: flex; align-items: center; gap: .75rem;
+  padding: .7rem 0;
+  border-bottom: 1px solid var(--bs-border-color);
+  &:last-child { border-bottom: 0; }
+  i { font-size: 1.2rem; }
+}
+
+.stat {
+  .num { font-family: $headings-font-family; font-size: 2rem; line-height: 1; color: $champagne; }
+  .lbl { color: var(--bs-secondary-color); font-size: .8rem; text-transform: uppercase; letter-spacing: .06em; }
+}
+
+.toast-stack {
+  position: fixed; z-index: 1090;
+  left: 50%; transform: translateX(-50%);
+  bottom: calc(var(--gift-bottom-h) + 1rem + env(safe-area-inset-bottom));
+  width: min(92vw, 380px);
+  @include media-breakpoint-up(lg) { left: auto; right: 1.5rem; transform: none; bottom: 1.5rem; }
+}
+
+.auth-wrap {
+  min-height: 100dvh; display: grid; place-items: center; padding: 1.5rem;
+}
+
+.option-row .form-check-input { margin-top: 0; width: 1.25rem; height: 1.25rem; }
+
+.reward-pick {
+  width: 72px; height: 90px; border-radius: .6rem; overflow: hidden; flex: 0 0 auto;
+  border: 2px solid transparent; padding: 0; background: $ink-2; cursor: pointer;
+  img { width: 100%; height: 100%; object-fit: cover; }
+  &.selected { border-color: $champagne; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation: none !important; transition: none !important; }
+}

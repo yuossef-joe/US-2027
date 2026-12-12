@@ -2,10 +2,10 @@ import 'dart:math' as math;
 import 'dart:ui' as ui;
 
 import 'package:flutter/painting.dart';
-import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../data/content.dart';
+import '../../shared/media.dart';
 
 /// The favourite photos packed into one GPU texture, as square tiles, so
 /// thousands of sparks can be drawn in a single `drawAtlas` call.
@@ -32,18 +32,32 @@ class PhotoAtlas {
   }
 
   static Future<PhotoAtlas> build(List<String> assets) async {
-    final images = await Future.wait(assets.map((asset) async {
-      final data = await rootBundle.load(asset);
-      final codec = await ui.instantiateImageCodec(data.buffer.asUint8List(), targetWidth: 256);
-      final frame = await codec.getNextFrame();
-      codec.dispose();
-      return frame.image;
+    final decoded = await Future.wait(assets.map((asset) async {
+      try {
+        final codec = await ui.instantiateImageCodec(await mediaBytes(asset), targetWidth: 256);
+        final frame = await codec.getNextFrame();
+        codec.dispose();
+        return frame.image;
+      } catch (_) {
+        return null; // A broken photo just doesn't become a firework.
+      }
     }));
+    final images = decoded.whereType<ui.Image>().toList();
 
-    final rows = (images.length / columns).ceil();
     final recorder = ui.PictureRecorder();
     final canvas = Canvas(recorder);
     final paint = Paint()..filterQuality = FilterQuality.medium;
+    if (images.isEmpty) {
+      // No photos yet: golden sparks instead of photo sparks.
+      const rect = Rect.fromLTWH(0, 0, tile, tile);
+      canvas.drawRect(
+        rect,
+        Paint()..shader = const LinearGradient(colors: [Color(0xFFE8C987), Color(0xFFF2A7B5)]).createShader(rect),
+      );
+      final atlas = await recorder.endRecording().toImage(tile.toInt(), tile.toInt());
+      return PhotoAtlas(atlas, 1);
+    }
+    final rows = (images.length / columns).ceil();
     for (var i = 0; i < images.length; i++) {
       final img = images[i];
       final side = math.min(img.width, img.height).toDouble();

@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:math' as math;
 
 import 'package:flutter/services.dart';
@@ -9,7 +10,9 @@ import '../../app/theme/app_theme.dart';
 import '../../app/theme/celebration_colors.dart';
 import '../../core/music.dart';
 import '../../data/content.dart';
+import '../../data/gift_remote.dart';
 import '../../data/progress.dart';
+import '../../shared/media.dart';
 import '../../shared/widgets/atmosphere.dart';
 import '../../shared/widgets/heart.dart';
 
@@ -31,6 +34,24 @@ class _LockScreenState extends ConsumerState<LockScreen> with TickerProviderStat
   String? _message;
   bool _precached = false;
 
+  /// While checking with the server: null = idle, 0..1 = downloading.
+  double? _progress;
+  bool _busy = false;
+
+  /// Name and question from the Studio, before the gift is downloaded.
+  ({String herName, String unlockHint})? _hello;
+
+  @override
+  void initState() {
+    super.initState();
+    final remote = ref.read(giftRemoteProvider);
+    if (remote != null && !ref.read(contentProvider).isRemote) {
+      remote.hello().then((h) {
+        if (mounted) setState(() => _hello = h);
+      }, onError: (Object e) => debugPrint('hello failed: $e'));
+    }
+  }
+
   @override
   void didChangeDependencies() {
     super.didChangeDependencies();
@@ -38,7 +59,7 @@ class _LockScreenState extends ConsumerState<LockScreen> with TickerProviderStat
     if (_precached) return;
     _precached = true;
     for (final m in ref.read(contentProvider).heroes()) {
-      precacheImage(ResizeImage(AssetImage(m.asset), width: 900), context);
+      precacheImage(ResizeImage(mediaImage(m.asset), width: 900), context);
     }
   }
 
@@ -53,31 +74,87 @@ class _LockScreenState extends ConsumerState<LockScreen> with TickerProviderStat
   }
 
   Future<void> _check() async {
+    if (_busy) return;
     final parts = _input.text.split('/');
-    final expected = ref.read(contentProvider).unlockDate;
     final day = parts.isNotEmpty ? int.tryParse(parts[0]) : null;
     final month = parts.length > 1 ? int.tryParse(parts[1]) : null;
     final year = parts.length > 2 ? int.tryParse(parts[2]) : null;
+    final content = ref.read(contentProvider);
+    final remote = ref.read(giftRemoteProvider);
 
-    if (day == expected.day && month == expected.month && year == expected.year) {
-      _focus.unfocus();
-      HapticFeedback.mediumImpact();
-      setState(() => _message = null);
-      ref.read(musicProvider.notifier).start();
-      await _burst.forward();
-      if (mounted) await ref.read(progressProvider.notifier).unlock();
-    } else {
-      HapticFeedback.heavyImpact();
-      setState(() => _message = 'Not quite… try again ♡');
-      _shake.forward(from: 0);
-      _input.clear();
+    // Already downloaded (or no server): the date is checked on the phone,
+    // so this works offline at midnight too.
+    if (remote == null || content.isRemote) {
+      final expected = content.unlockDate;
+      if (day == expected.day && month == expected.month && year == expected.year) {
+        await _open();
+        if (remote != null && mounted) unawaited(refreshGift(ref));
+      } else {
+        _wrong('Not quite… try again ♡');
+      }
+      return;
     }
+
+    // First time: the server checks the date and hands over the gift.
+    final date = (day == null || month == null || year == null) ? null : DateTime(year, month, day);
+    if (date == null || date.month != month || date.day != day) return _wrong('Not quite… try again ♡');
+    _focus.unfocus();
+    setState(() {
+      _busy = true;
+      _message = null;
+    });
+    try {
+      final result = await remote.open(date, onProgress: (p) {
+        if (mounted) setState(() => _progress = p);
+      });
+      if (!mounted) return;
+      switch (result) {
+        case WrongDate():
+          _wrong('Not quite… try again ♡');
+        case TooManyTries(:final minutes):
+          _wrong('So many guesses! Take a breath and try again in $minutes minutes ♡');
+        case Opened(:final content):
+          ref.read(contentStoreProvider.notifier).replace(content);
+          await _open();
+      }
+    } on GiftOffline catch (e) {
+      debugPrint('Unlock offline: $e');
+      if (mounted) _wrong('Connect to the internet for the very first opening ♡', clear: false);
+    } catch (e) {
+      debugPrint('Unlock failed: $e');
+      if (mounted) _wrong('Something went wrong while wrapping your gift. Try once more ♡', clear: false);
+    } finally {
+      if (mounted) {
+        setState(() {
+          _busy = false;
+          _progress = null;
+        });
+      }
+    }
+  }
+
+  Future<void> _open() async {
+    _focus.unfocus();
+    HapticFeedback.mediumImpact();
+    setState(() => _message = null);
+    ref.read(musicProvider.notifier).start();
+    await _burst.forward();
+    if (mounted) await ref.read(progressProvider.notifier).unlock();
+  }
+
+  void _wrong(String message, {bool clear = true}) {
+    HapticFeedback.heavyImpact();
+    setState(() => _message = message);
+    _shake.forward(from: 0);
+    if (clear) _input.clear();
   }
 
   @override
   Widget build(BuildContext context) {
     final c = context.colors;
     final content = ref.watch(contentProvider);
+    final herName = _hello?.herName ?? content.herName;
+    final unlockHint = _hello?.unlockHint ?? content.unlockHint;
 
     return Scaffold(
       resizeToAvoidBottomInset: true,
@@ -90,7 +167,7 @@ class _LockScreenState extends ConsumerState<LockScreen> with TickerProviderStat
               child: Column(
                 mainAxisSize: MainAxisSize.min,
                 children: [
-                  Text('FOR ${content.herName.toUpperCase()}',
+                  Text('FOR ${herName.toUpperCase()}',
                       style: context.text.labelMedium?.copyWith(color: c.champagne)),
                   const SizedBox(height: 40),
                   AnimatedBuilder(
@@ -117,7 +194,7 @@ class _LockScreenState extends ConsumerState<LockScreen> with TickerProviderStat
                   ).animate().fadeIn(duration: 900.ms, delay: 200.ms).slideY(begin: 0.15, curve: AppTheme.ease),
                   const SizedBox(height: 12),
                   Text(
-                    content.unlockHint,
+                    unlockHint,
                     textAlign: TextAlign.center,
                     style: context.text.bodyLarge?.copyWith(color: c.mist),
                   ).animate().fadeIn(duration: 900.ms, delay: 500.ms),
@@ -140,15 +217,25 @@ class _LockScreenState extends ConsumerState<LockScreen> with TickerProviderStat
                     ),
                   ).animate().fadeIn(duration: 900.ms, delay: 800.ms),
                   SizedBox(
-                    height: 48,
+                    height: 72,
                     child: AnimatedSwitcher(
                       duration: AppTheme.medium,
-                      child: _message == null
+                      child: _busy
+                          ? Padding(
+                              key: const ValueKey('busy'),
+                              padding: const EdgeInsets.only(top: 16),
+                              child: _Wrapping(progress: _progress),
+                            )
+                          : _message == null
                           ? const SizedBox.shrink()
                           : Padding(
                               key: ValueKey(_message),
                               padding: const EdgeInsets.only(top: 16),
-                              child: Text(_message!, style: context.text.bodyMedium?.copyWith(color: c.rose)),
+                              child: Text(
+                                _message!,
+                                textAlign: TextAlign.center,
+                                style: context.text.bodyMedium?.copyWith(color: c.rose),
+                              ),
                             ),
                     ),
                   ),
@@ -157,6 +244,41 @@ class _LockScreenState extends ConsumerState<LockScreen> with TickerProviderStat
             ),
           ),
         ),
+      ),
+    );
+  }
+}
+
+/// Shown while the gift downloads on the very first opening.
+class _Wrapping extends StatelessWidget {
+  const _Wrapping({required this.progress});
+
+  final double? progress;
+
+  @override
+  Widget build(BuildContext context) {
+    final c = context.colors;
+    final pct = progress == null ? null : (progress! * 100).round();
+    return SizedBox(
+      width: 220,
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          ClipRRect(
+            borderRadius: BorderRadius.circular(2),
+            child: LinearProgressIndicator(
+              value: progress,
+              minHeight: 3,
+              color: c.champagne,
+              backgroundColor: c.pearl.withValues(alpha: 0.1),
+            ),
+          ),
+          const SizedBox(height: 10),
+          Text(
+            pct == null ? 'Checking…' : 'Wrapping your gift… $pct%',
+            style: context.text.bodySmall?.copyWith(color: c.mist),
+          ),
+        ],
       ),
     );
   }

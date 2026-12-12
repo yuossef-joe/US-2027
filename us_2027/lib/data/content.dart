@@ -14,9 +14,10 @@ class Memory {
     required this.place,
     required this.hero,
     required this.scratch,
+    this.dir,
   });
 
-  factory Memory.fromJson(int index, Map<String, dynamic> j) => Memory(
+  factory Memory.fromJson(int index, Map<String, dynamic> j, {String? dir}) => Memory(
         index: index,
         file: j['file'] as String,
         date: DateTime.parse(j['date'] as String),
@@ -25,6 +26,7 @@ class Memory {
         place: (j['place'] as String?) ?? '',
         hero: (j['hero'] as bool?) ?? false,
         scratch: (j['scratch'] as bool?) ?? false,
+        dir: dir,
       );
 
   /// Position in the date-sorted list; also the hero tag and route id.
@@ -41,7 +43,12 @@ class Memory {
   /// Hidden under gold foil in the story chapter.
   final bool scratch;
 
-  String get asset => 'assets/photos/$file';
+  /// Folder of downloaded photos; null for photos bundled with the app.
+  final String? dir;
+
+  /// Where the photo lives: a bundled asset key or a downloaded file path.
+  /// Load it with `mediaImage` / `mediaBytes`, which handle both.
+  String get asset => mediaPath(file, dir, 'assets/photos');
   String get heroTag => 'memory-$index';
 }
 
@@ -51,22 +58,28 @@ class QuizQuestion {
     required this.options,
     required this.answer,
     required this.rewardPhoto,
+    this.dir,
   });
 
-  factory QuizQuestion.fromJson(Map<String, dynamic> j) => QuizQuestion(
+  factory QuizQuestion.fromJson(Map<String, dynamic> j, {String? dir}) => QuizQuestion(
         question: j['q'] as String,
         options: (j['options'] as List).cast<String>(),
         answer: j['answer'] as int,
         rewardPhoto: j['rewardPhoto'] as String?,
+        dir: dir,
       );
 
   final String question;
   final List<String> options;
   final int answer;
   final String? rewardPhoto;
+  final String? dir;
 
-  String? get rewardAsset => rewardPhoto == null ? null : 'assets/photos/$rewardPhoto';
+  String? get rewardAsset => rewardPhoto == null ? null : mediaPath(rewardPhoto!, dir, 'assets/photos');
 }
+
+/// A bundled asset key (`assets/...`) or, with [dir], a downloaded file.
+String mediaPath(String file, String? dir, String assetFolder) => dir == null ? '$assetFolder/$file' : '$dir/$file';
 
 /// When the countdown and fireworks happen.
 enum MidnightMode {
@@ -77,7 +90,8 @@ enum MidnightMode {
   afterChapters,
 }
 
-/// Everything personal lives in assets/data/memories.json.
+/// Everything personal: from Supabase (cached on the phone) or, without a
+/// connection to it, the bundled assets/data/memories.json.
 class Content {
   const Content({
     required this.herName,
@@ -93,9 +107,12 @@ class Content {
     required this.signature,
     this.midnightMode = MidnightMode.realTime,
     this.countdownSeconds = 20,
+    this.version,
   });
 
-  factory Content.fromJson(Map<String, dynamic> j) {
+  /// [mediaDir]: where downloaded photos and the song are stored; null means
+  /// bundled assets, where `song` is already a full asset key.
+  factory Content.fromJson(Map<String, dynamic> j, {String? mediaDir}) {
     final raw = (j['memories'] as List).cast<Map<String, dynamic>>().toList()
       ..sort((a, b) => (a['date'] as String).compareTo(b['date'] as String));
     final heads = (j['monthHeadlines'] as Map<String, dynamic>? ?? const {})
@@ -105,15 +122,23 @@ class Content {
       hisName: j['hisName'] as String,
       unlockDate: DateTime.parse(j['unlockDate'] as String),
       unlockHint: (j['unlockHint'] as String?) ?? '',
-      song: j['song'] as String?,
+      song: switch (j['song']) {
+        final String s when mediaDir != null => '$mediaDir/$s',
+        final String s => s,
+        _ => null,
+      },
       monthHeadlines: heads,
-      memories: [for (var i = 0; i < raw.length; i++) Memory.fromJson(i, raw[i])],
-      quiz: (j['quiz'] as List? ?? const []).cast<Map<String, dynamic>>().map(QuizQuestion.fromJson).toList(),
+      memories: [for (var i = 0; i < raw.length; i++) Memory.fromJson(i, raw[i], dir: mediaDir)],
+      quiz: [
+        for (final q in (j['quiz'] as List? ?? const []).cast<Map<String, dynamic>>())
+          QuizQuestion.fromJson(q, dir: mediaDir),
+      ],
       hisWishes: (j['hisWishes'] as List? ?? const []).cast<String>(),
       letter: j['letter'] as String,
       signature: (j['signature'] as String?) ?? 'Forever yours',
       midnightMode: j['midnight'] == 'afterChapters' ? MidnightMode.afterChapters : MidnightMode.realTime,
       countdownSeconds: ((j['countdownSeconds'] as num?) ?? 20).toInt().clamp(11, 600),
+      version: j['version'] as String?,
     );
   }
 
@@ -132,6 +157,12 @@ class Content {
 
   /// Story mode: how long the countdown runs before the fireworks.
   final int countdownSeconds;
+
+  /// Supabase content version; null for the bundled content.
+  final String? version;
+
+  /// True when this came from Supabase (and is stored on the phone).
+  bool get isRemote => version != null;
 
   /// Favourite photos; if none are marked, an even spread across the year.
   List<Memory> heroes([int max = 12]) {
@@ -157,7 +188,20 @@ class Content {
   }
 }
 
-/// Loaded once in main() before the first frame, then overridden.
-final contentProvider = Provider<Content>(
-  (ref) => throw UnimplementedError('contentProvider is overridden in main()'),
+/// What the app starts with; overridden in main().
+final initialContentProvider = Provider<Content>(
+  (ref) => throw UnimplementedError('initialContentProvider is overridden in main()'),
 );
+
+/// Holds the current content; replaced when a newer version is downloaded.
+class ContentStore extends Notifier<Content> {
+  @override
+  Content build() => ref.watch(initialContentProvider);
+
+  void replace(Content next) => state = next;
+}
+
+final contentStoreProvider = NotifierProvider<ContentStore, Content>(ContentStore.new);
+
+/// Read this everywhere. Tests may override it with a fixed value.
+final contentProvider = Provider<Content>((ref) => ref.watch(contentStoreProvider));
