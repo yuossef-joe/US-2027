@@ -30,7 +30,7 @@ If your photos are HEIC (iPhone format), convert them to JPG first.
 | Field | What to write |
 |-------|---------------|
 | `herName` / `hisName` | Shown on the lock screen, at midnight, under the letter and on the poster |
-| `unlockDate` | `YYYY-MM-DD`. She types it as DD/MM/YYYY to open the app |
+| `unlockDate` | `YYYY-MM-DD`. She types it as DD/MM/YYYY **every time she opens the app**; her chapter progress is kept, so she continues where she left off |
 | `unlockHint` | A clue for the date, e.g. "The day it all began" |
 | `memories[].title` | A short polaroid caption (under 6 words works best) |
 | `memories[].caption` | One line in your voice: an inside joke, not a description of the photo |

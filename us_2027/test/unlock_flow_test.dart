@@ -10,8 +10,8 @@ import 'package:us_2027/features/countdown/countdown_screen.dart';
 import 'package:us_2027/data/content.dart';
 import 'package:us_2027/data/progress.dart';
 
-Future<ProviderContainer> pumpApp(WidgetTester tester, {required DateTime now}) async {
-  SharedPreferences.setMockInitialValues({});
+Future<ProviderContainer> pumpApp(WidgetTester tester, {required DateTime now, Map<String, Object> saved = const {}}) async {
+  SharedPreferences.setMockInitialValues(saved);
   final prefs = await SharedPreferences.getInstance();
   final content = await tester.runAsync(Content.load);
   await tester.binding.setSurfaceSize(const Size(400, 860));
@@ -54,6 +54,29 @@ void main() {
 
     expect(container.read(progressProvider).unlocked, isTrue);
     expect(find.text('Every star is\na moment with you.'), findsOneWidget);
+  });
+
+  testWidgets('every launch asks for the date again, then resumes her chapter', (tester) async {
+    // A returning visit: unlocked and on Chapter II last time.
+    final container = await pumpApp(
+      tester,
+      now: DateTime(2026, 12, 20),
+      saved: {'unlocked': true, 'reached': Chapter.story.index},
+    );
+    expect(container.read(progressProvider).unlocked, isFalse);
+    expect(find.text('Only you know\nthe way in.'), findsOneWidget);
+
+    final d = container.read(contentProvider).unlockDate;
+    await tester.enterText(
+      find.byType(TextField),
+      '${d.day.toString().padLeft(2, '0')}${d.month.toString().padLeft(2, '0')}${d.year}',
+    );
+    await settle(tester, const Duration(seconds: 3));
+
+    expect(container.read(progressProvider).unlocked, isTrue);
+    expect(container.read(routerProvider).state.matchedLocation, Chapter.story.route);
+    // The unlock itself is never saved.
+    expect(container.read(sharedPrefsProvider).containsKey('unlocked'), isFalse);
   });
 
   testWidgets('before New Year’s Eve the countdown shows “not yet”', (tester) async {

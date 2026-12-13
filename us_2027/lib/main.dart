@@ -21,9 +21,6 @@ Future<void> main() async {
   // The downloaded gift wins; the bundled one is only a stand-in until then.
   final cached = await remote?.loadCached();
   final content = cached ?? bundled;
-  // Opened before with the stand-in content only: ask for the date again so
-  // the real gift gets downloaded.
-  if (remote != null && cached == null) await prefs.remove('unlocked');
 
   runApp(
     ProviderScope(

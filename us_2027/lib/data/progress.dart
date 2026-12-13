@@ -42,17 +42,21 @@ class ProgressNotifier extends Notifier<Progress> {
   Progress build() {
     final prefs = ref.watch(sharedPrefsProvider);
     final reached = prefs.getInt(_reached) ?? 0;
+    // Older builds remembered the unlock; now it lasts only while the app runs.
+    if (prefs.containsKey(_unlocked)) prefs.remove(_unlocked);
     return Progress(
-      unlocked: prefs.getBool(_unlocked) ?? false,
+      // Every launch starts at the lock: she types the secret date each time.
+      // Chapters reached are remembered, so she continues where she left off.
+      unlocked: false,
       reached: Chapter.values[reached.clamp(0, Chapter.values.length - 1)],
       midnightSeen: prefs.getBool(_midnight) ?? false,
       quizScore: prefs.getInt(_quiz),
     );
   }
 
+  /// Opens the app until it is closed; deliberately not saved.
   Future<void> unlock() async {
     state = state.copyWith(unlocked: true);
-    await _prefs.setBool(_unlocked, true);
   }
 
   /// Records that [chapter] is open. Never moves progress backwards.
